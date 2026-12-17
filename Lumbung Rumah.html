@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lumbung Rumah</title>
+<meta name="claude:search" content="Aplikasi pencatat keuangan rumah tangga harian. Catat pemasukan, pengeluaran dan tabungan, pantau anggaran per kategori, dana darurat, laporan mingguan dan bulanan, serta kekayaan bersih. Tampilan warna tanah hangat dengan ikon rumah tangga. Mirip money tracker atau buku kas keluarga.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2E8D8;--card:#FBF6EC;--ink:#3B2A20;--mute:#7A6552;--line:#DDCDB3;--acc:#A4472B;--accT:#fff;--ok:#5F6F2E;--bad:#B3361F;--gold:#C8902A;--sand:#E8DAC0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1F1712;--card:#2B2018;--ink:#F0E4D2;--mute:#B9A68E;--line:#4A3A2D;--acc:#D98B5A;--accT:#1F1712;--ok:#A8B86A;--bad:#E8806A;--gold:#E0AE55;--sand:#3A2B20}}
+:root[data-theme="dark"]{--bg:#1F1712;--card:#2B2018;--ink:#F0E4D2;--mute:#B9A68E;--line:#4A3A2D;--acc:#D98B5A;--accT:#1F1712;--ok:#A8B86A;--bad:#E8806A;--gold:#E0AE55;--sand:#3A2B20}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Nunito Sans",system-ui,sans-serif;padding-bottom:96px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:640px;margin:0 auto;padding:16px}
+h1,h2{font-family:Fraunces,Georgia,serif;margin:0;font-weight:800;letter-spacing:-.01em}
+h1{font-size:26px}h2{font-size:19px;margin:24px 0 10px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mon{display:flex;align-items:center;gap:6px;margin:12px 0 4px}
+.mon b{flex:1;text-align:center;font-family:Fraunces,serif;font-size:18px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ib{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.t{border-radius:14px;padding:12px;background:var(--sand)}
+.t small{display:block;color:var(--mute);font-size:13px}.t b{font-size:17px;font-variant-numeric:tabular-nums}
+.t.hero{grid-column:1/-1;background:var(--acc);color:var(--accT)}.t.hero small{color:inherit;opacity:.85}.t.hero b{font:800 28px Fraunces,serif}
+.bar{height:10px;border-radius:6px;background:var(--sand);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ok);border-radius:6px}
+.bar i.o{background:var(--bad)}.bar i.g{background:var(--gold)}
+.row{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.row:last-child{border:0}.row .ic{font-size:24px;width:36px;text-align:center}
+.row .m{flex:1;min-width:0}.row .m small{color:var(--mute);display:block;font-size:13px}
+.amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.in{color:var(--ok)}.out{color:var(--bad)}.sv{color:var(--gold)}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:600}
+.empty{text-align:center;color:var(--mute);padding:20px 8px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;max-width:120px;background:none;border:0;padding:11px 4px;font-size:14px;color:var(--mute);border-radius:12px}
+nav button span{display:block;font-size:22px}nav button[aria-current=page]{color:var(--acc);font-weight:700;background:var(--sand)}
+.fab{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:6;border:0;border-radius:28px;background:var(--acc);color:var(--accT);padding:14px 20px;font-weight:700;box-shadow:0 4px 14px rgba(59,42,32,.35)}
+#sheet{position:fixed;inset:0;background:rgba(40,26,18,.55);z-index:20;display:none;align-items:flex-end;justify-content:center}
+#sheet.on{display:flex}
+#sheet .p{background:var(--card);width:100%;max-width:640px;max-height:92%;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.seg{display:flex;gap:6px;margin:10px 0}.seg button{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:700}
+.seg button.on{background:var(--acc);color:var(--accT);border-color:var(--acc)}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.chips button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 4px;font-size:12px;line-height:1.2}
+.chips button span{display:block;font-size:26px}.chips button.on{border:2px solid var(--acc);background:var(--sand);font-weight:700}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;width:100%;margin:4px 0 8px}
+.big{font:800 26px Fraunces,serif;text-align:center}
+.pri{width:100%;border:0;border-radius:14px;background:var(--acc);color:var(--accT);padding:14px;font-weight:700;margin-top:6px}
+.sec{border:1px solid var(--line);background:none;border-radius:10px;padding:6px 12px;font-size:14px}
+.lbl{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
+.masthead{border-radius:22px;overflow:hidden;background:linear-gradient(165deg,#F8E7C8 0%,#EBC796 55%,#D9A774 100%);color:#3B2A20;padding:18px 18px 0;box-shadow:0 8px 22px rgba(90,55,30,.22),inset 0 1px 0 rgba(255,255,255,.6)}
+.masthead h1{font-size:34px;line-height:1;font-weight:800;letter-spacing:-.02em;text-shadow:0 1px 0 rgba(255,255,255,.55)}
+.masthead p{margin:6px 0 0;font-size:14px;color:#6A4A35;max-width:19em}
+.masthead .art{display:block;width:100%;height:auto;margin-top:2px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<button class="fab" onclick="openSheet()" aria-label="Catat transaksi">＋ Catat</button>
+<div id="sheet" onclick="if(event.target===this)closeSheet()"><div class="p" id="sp" role="dialog" aria-label="Catat transaksi"></div></div>
+<nav id="nav"></nav>
+<script>
+const CATS={
+out:[['belanja','🛒','Belanja dapur & rumah'],['listrik','💡','Listrik, air & gas'],['internet','📶','Internet & hiburan'],['pribadi','🧴','Kebutuhan pribadi'],['kecantikan','💄','Skincare & kecantikan'],['pendidikan','📚','Pendidikan'],['sakuanak','🧒','Uang saku anak'],['transport','🚗','Transport'],['kesehatan','🩺','Kesehatan'],['arisan','🤝','Arisan'],['iuran','🤲','Iuran & sosial'],['perawatan','🧰','Perawatan rumah'],['dadakan','🆘','Dana dadakan'],['takterduga','🎈','Pengeluaran tak terduga']],
+in:[['gaji','💼','Gaji & les'],['tunjangan','🎁','TPG & TPP'],['nafkah','💝','Uang belanja dari suami'],['usaha','🧺','Usaha & lainnya']],
+save:[['darurat','🏺','Dana darurat'],['tpg','🏦','Investasi TPG'],['tabungan','🐷','Tabungan pribadi'],['anak1','🧸','Tabungan anak pertama'],['anak2','🪁','Tabungan anak kedua'],['haji','🕋','Tabungan haji'],['emas','🪙','Emas'],['invest','📈','Investasi lain']]};
+const ALL={};for(const k in CATS)CATS[k].forEach(c=>ALL[c[0]]={i:c[1],n:c[2],t:k});
+const KEY='bkr_v2';
+const seed=()=>({"tx":[{"id":1,"date":"2026-10-26","type":"in","cat":"nafkah","amt":500000,"note":""},{"id":2,"date":"2026-10-27","type":"out","cat":"pribadi","amt":105000,"note":"fotokopi"},{"id":3,"date":"2026-10-27","type":"out","cat":"belanja","amt":64500,"note":"telur, teh, mie"},{"id":4,"date":"2026-10-28","type":"out","cat":"pribadi","amt":4000,"note":"kopi"},{"id":5,"date":"2026-10-28","type":"in","cat":"tunjangan","amt":3203990,"note":"TPG Oktober"},{"id":6,"date":"2026-10-28","type":"save","cat":"tpg","amt":3000000,"note":"TPG Oktober"},{"id":7,"date":"2026-10-29","type":"out","cat":"takterduga","amt":137304,"note":"kado keyna"},{"id":8,"date":"2026-10-29","type":"out","cat":"pribadi","amt":14000,"note":"es & air mineral"},{"id":9,"date":"2026-10-30","type":"out","cat":"pribadi","amt":4000,"note":"candy"},{"id":10,"date":"2026-10-30","type":"out","cat":"transport","amt":50000,"note":"gopay"},{"id":11,"date":"2026-10-30","type":"out","cat":"pribadi","amt":55000,"note":"bang mus"},{"id":12,"date":"2026-10-30","type":"out","cat":"pribadi","amt":253000,"note":"aluna mensu, paket kirana"},{"id":13,"date":"2026-10-30","type":"out","cat":"transport","amt":100000,"note":"gopay"},{"id":14,"date":"2026-10-31","type":"out","cat":"pribadi","amt":21000,"note":"susu pentol es teh"},{"id":15,"date":"2026-10-31","type":"out","cat":"belanja","amt":100000,"note":"galantin, pempek, pizza"},{"id":16,"date":"2026-10-31","type":"out","cat":"pribadi","amt":28000,"note":"bakso bakar, es"},{"id":17,"date":"2026-10-31","type":"out","cat":"belanja","amt":113000,"note":"beras, deterjen, pancake mix"},{"id":18,"date":"2026-10-31","type":"out","cat":"belanja","amt":109000,"note":"daging giling, slice"},{"id":19,"date":"2026-10-31","type":"out","cat":"belanja","amt":42000,"note":"sayur, pisang"},{"id":20,"date":"2026-11-01","type":"in","cat":"gaji","amt":4324000,"note":"gaji nov"},{"id":21,"date":"2026-11-01","type":"out","cat":"belanja","amt":123000,"note":"seafood"},{"id":22,"date":"2026-11-01","type":"out","cat":"belanja","amt":48000,"note":"ayam"},{"id":23,"date":"2026-11-01","type":"out","cat":"belanja","amt":28000,"note":"sayur, tahu"},{"id":24,"date":"2026-11-01","type":"save","cat":"anak1","amt":250000,"note":"nabung nayya nov"},{"id":25,"date":"2026-11-01","type":"save","cat":"anak2","amt":250000,"note":"nabung raya nov"},{"id":26,"date":"2026-11-01","type":"save","cat":"tabungan","amt":500000,"note":"nabung nov"},{"id":27,"date":"2026-11-01","type":"out","cat":"belanja","amt":27000,"note":"sarapan"},{"id":28,"date":"2026-11-01","type":"out","cat":"kecantikan","amt":196675,"note":"lipstik masker"},{"id":29,"date":"2026-11-01","type":"out","cat":"belanja","amt":5000,"note":"sayur"},{"id":30,"date":"2026-11-01","type":"out","cat":"belanja","amt":20000,"note":"rujak"},{"id":31,"date":"2026-11-01","type":"out","cat":"belanja","amt":40000,"note":"sirup, kerupuk, es batu"},{"id":32,"date":"2026-11-01","type":"out","cat":"belanja","amt":93500,"note":"tepung panir, sunlight, tepung, tissu, coklat spread, odol"},{"id":33,"date":"2026-11-02","type":"out","cat":"pendidikan","amt":250000,"note":"spp nov"},{"id":34,"date":"2026-11-01","type":"out","cat":"dadakan","amt":62550,"note":"buku latihan membaca"},{"id":35,"date":"2026-11-02","type":"out","cat":"pendidikan","amt":1100000,"note":"sempoa nov"},{"id":36,"date":"2026-11-02","type":"out","cat":"internet","amt":76590,"note":"loklok"},{"id":37,"date":"2026-11-02","type":"out","cat":"pribadi","amt":33500,"note":"sarapan, kopi"},{"id":38,"date":"2026-11-03","type":"out","cat":"pribadi","amt":9500,"note":"makan"},{"id":39,"date":"2026-11-03","type":"out","cat":"pribadi","amt":13000,"note":"makan"},{"id":40,"date":"2026-11-03","type":"out","cat":"pendidikan","amt":375000,"note":"beli buku"},{"id":41,"date":"2026-11-03","type":"out","cat":"transport","amt":100000,"note":"gopay"},{"id":42,"date":"2026-11-03","type":"save","cat":"haji","amt":100000,"note":""},{"id":43,"date":"2026-11-03","type":"out","cat":"pribadi","amt":35400,"note":"chocooat"},{"id":44,"date":"2026-11-04","type":"out","cat":"pribadi","amt":8000,"note":"es"},{"id":45,"date":"2026-11-04","type":"out","cat":"belanja","amt":335000,"note":"rendang 1kg"},{"id":46,"date":"2026-11-05","type":"out","cat":"belanja","amt":17000,"note":"tahu bakso"},{"id":47,"date":"2026-11-05","type":"out","cat":"pribadi","amt":16500,"note":"es, reward"},{"id":48,"date":"2026-11-06","type":"out","cat":"belanja","amt":28000,"note":"alpukat 7,7 kg"},{"id":49,"date":"2026-11-06","type":"in","cat":"gaji","amt":160000,"note":"les keyna okt"},{"id":50,"date":"2026-11-07","type":"out","cat":"arisan","amt":280000,"note":"arisan winda"},{"id":51,"date":"2026-11-07","type":"out","cat":"belanja","amt":21000,"note":"pecel tahu"},{"id":52,"date":"2026-11-06","type":"out","cat":"takterduga","amt":100000,"note":"besuk balqis"},{"id":53,"date":"2026-11-08","type":"in","cat":"nafkah","amt":500000,"note":"minggu 1"},{"id":54,"date":"2026-11-08","type":"out","cat":"belanja","amt":81000,"note":"jajan renang"},{"id":55,"date":"2026-11-07","type":"out","cat":"pribadi","amt":120000,"note":"popcorn"},{"id":56,"date":"2026-11-08","type":"out","cat":"belanja","amt":22000,"note":"sop tahu"},{"id":57,"date":"2026-11-08","type":"out","cat":"belanja","amt":300000,"note":"beras dl"},{"id":58,"date":"2026-11-09","type":"out","cat":"pribadi","amt":6500,"note":"es"},{"id":59,"date":"2026-11-08","type":"out","cat":"pribadi","amt":22000,"note":"makan"},{"id":60,"date":"2026-11-09","type":"out","cat":"takterduga","amt":150000,"note":"baju suami"},{"id":61,"date":"2026-11-09","type":"out","cat":"pribadi","amt":58000,"note":"spidol"},{"id":62,"date":"2026-11-10","type":"out","cat":"pribadi","amt":10000,"note":"sarapan"},{"id":63,"date":"2026-11-10","type":"out","cat":"pribadi","amt":22000,"note":"makan siang"},{"id":64,"date":"2026-11-10","type":"out","cat":"pribadi","amt":43000,"note":"kpi coklt"},{"id":65,"date":"2026-11-11","type":"out","cat":"pribadi","amt":10000,"note":"sarapan"},{"id":66,"date":"2026-11-12","type":"in","cat":"tunjangan","amt":1950000,"note":"tpp nov"},{"id":67,"date":"2026-11-13","type":"out","cat":"transport","amt":150000,"note":"gopay"},{"id":68,"date":"2026-11-13","type":"out","cat":"pribadi","amt":157000,"note":"coto"},{"id":69,"date":"2026-11-13","type":"out","cat":"takterduga","amt":200000,"note":"daftar lomba"},{"id":70,"date":"2026-11-12","type":"out","cat":"pribadi","amt":50000,"note":"kfc"},{"id":71,"date":"2026-11-13","type":"out","cat":"pribadi","amt":36000,"note":"jajan nayya, kopi"},{"id":72,"date":"2026-11-14","type":"in","cat":"nafkah","amt":500000,"note":""},{"id":73,"date":"2026-11-14","type":"out","cat":"belanja","amt":99400,"note":"roti, gula, mie, nutela"},{"id":74,"date":"2026-11-13","type":"out","cat":"belanja","amt":55000,"note":"camilan anak2"},{"id":75,"date":"2026-11-12","type":"out","cat":"transport","amt":50000,"note":"gopay"},{"id":76,"date":"2026-11-13","type":"out","cat":"belanja","amt":28500,"note":"tahu sumedang"},{"id":77,"date":"2026-11-12","type":"out","cat":"iuran","amt":50000,"note":"iuran nov"},{"id":78,"date":"2026-11-11","type":"out","cat":"belanja","amt":110000,"note":""},{"id":79,"date":"2026-11-16","type":"out","cat":"pribadi","amt":100000,"note":"shoppepay"},{"id":80,"date":"2026-11-11","type":"out","cat":"internet","amt":150000,"note":""},{"id":81,"date":"2026-11-16","type":"out","cat":"belanja","amt":28100,"note":""},{"id":82,"date":"2026-11-16","type":"out","cat":"belanja","amt":35230,"note":""},{"id":83,"date":"2026-11-17","type":"out","cat":"pribadi","amt":21090,"note":"getcontact"},{"id":84,"date":"2026-11-19","type":"out","cat":"belanja","amt":49300,"note":""},{"id":85,"date":"2026-11-18","type":"out","cat":"pribadi","amt":24000,"note":"es teler"},{"id":86,"date":"2026-11-19","type":"out","cat":"takterduga","amt":300000,"note":"piknik"},{"id":87,"date":"2026-11-19","type":"in","cat":"tunjangan","amt":3180000,"note":"tpg nov"},{"id":88,"date":"2026-11-19","type":"save","cat":"tpg","amt":3000000,"note":"tpg nov"},{"id":89,"date":"2026-11-17","type":"out","cat":"pribadi","amt":13000,"note":"makan siang"},{"id":90,"date":"2026-11-17","type":"out","cat":"transport","amt":61000,"note":"gopay"},{"id":91,"date":"2026-11-17","type":"out","cat":"belanja","amt":61000,"note":"susu, mie, roti, nutella"},{"id":92,"date":"2026-11-16","type":"out","cat":"pribadi","amt":125000,"note":"makan siang"},{"id":93,"date":"2026-11-16","type":"out","cat":"pribadi","amt":276000,"note":"jilbab"},{"id":94,"date":"2026-11-19","type":"out","cat":"pribadi","amt":20000,"note":"es"},{"id":95,"date":"2026-11-20","type":"out","cat":"belanja","amt":90000,"note":"belanja sayur"},{"id":96,"date":"2026-11-21","type":"out","cat":"pribadi","amt":250000,"note":"bakso"},{"id":97,"date":"2026-11-21","type":"out","cat":"takterduga","amt":90000,"note":"oleh oleh"},{"id":98,"date":"2026-11-21","type":"out","cat":"takterduga","amt":138000,"note":"oleh oleh"},{"id":99,"date":"2026-11-22","type":"out","cat":"takterduga","amt":113000,"note":"celana suami"},{"id":100,"date":"2026-11-22","type":"in","cat":"nafkah","amt":500000,"note":"uang belanja"},{"id":101,"date":"2026-11-22","type":"out","cat":"kecantikan","amt":150000,"note":"sunscreen"},{"id":102,"date":"2026-11-22","type":"out","cat":"belanja","amt":370000,"note":"belanja mingguan"},{"id":103,"date":"2026-11-23","type":"out","cat":"transport","amt":50000,"note":"gopay"},{"id":104,"date":"2026-11-23","type":"out","cat":"pribadi","amt":55000,"note":"sarpaan"},{"id":105,"date":"2026-11-22","type":"out","cat":"belanja","amt":34000,"note":"gas"},{"id":106,"date":"2026-11-24","type":"out","cat":"belanja","amt":50000,"note":"alpukat"},{"id":107,"date":"2026-11-24","type":"out","cat":"takterduga","amt":104000,"note":"roti, coklat hgn"},{"id":108,"date":"2026-11-25","type":"out","cat":"takterduga","amt":260000,"note":"dimsum"},{"id":109,"date":"2026-11-25","type":"out","cat":"takterduga","amt":50000,"note":"jajaj raya"},{"id":110,"date":"2026-11-26","type":"out","cat":"belanja","amt":83000,"note":"cordon bleu"},{"id":111,"date":"2026-11-27","type":"out","cat":"pribadi","amt":46000,"note":"makan"},{"id":112,"date":"2026-11-29","type":"out","cat":"pribadi","amt":94000,"note":"nonton"},{"id":113,"date":"2026-11-29","type":"out","cat":"pribadi","amt":69000,"note":"donat"},{"id":114,"date":"2026-11-29","type":"out","cat":"pribadi","amt":42000,"note":"kopi coklat"},{"id":115,"date":"2026-11-28","type":"out","cat":"belanja","amt":63000,"note":"belanja"},{"id":116,"date":"2026-11-28","type":"out","cat":"belanja","amt":60000,"note":"steak"},{"id":117,"date":"2026-12-01","type":"in","cat":"gaji","amt":4321000,"note":"gaji desember"},{"id":118,"date":"2026-12-01","type":"save","cat":"anak1","amt":200000,"note":""},{"id":119,"date":"2026-12-01","type":"save","cat":"anak2","amt":200000,"note":""},{"id":120,"date":"2026-12-01","type":"save","cat":"darurat","amt":500000,"note":""},{"id":121,"date":"2026-12-01","type":"out","cat":"pendidikan","amt":400000,"note":"adm cuti les"},{"id":122,"date":"2026-12-01","type":"out","cat":"pendidikan","amt":250000,"note":"spp raya"},{"id":123,"date":"2026-12-01","type":"out","cat":"pribadi","amt":60000,"note":"martabak"},{"id":124,"date":"2026-12-01","type":"out","cat":"belanja","amt":42600,"note":"sikat gigi, roti, spageti"},{"id":125,"date":"2026-12-02","type":"out","cat":"pendidikan","amt":50000,"note":"spp ngaji"},{"id":126,"date":"2026-12-02","type":"out","cat":"transport","amt":25000,"note":"gopay"},{"id":127,"date":"2026-12-02","type":"in","cat":"gaji","amt":240000,"note":"les"},{"id":128,"date":"2026-12-03","type":"out","cat":"sakuanak","amt":20000,"note":"beli tipex"},{"id":129,"date":"2026-12-03","type":"out","cat":"pribadi","amt":45300,"note":"makan siang"},{"id":130,"date":"2026-12-03","type":"out","cat":"pribadi","amt":4000,"note":"es kopi"},{"id":131,"date":"2026-12-02","type":"out","cat":"pribadi","amt":8000,"note":"super pel, es teh"},{"id":132,"date":"2026-12-02","type":"out","cat":"belanja","amt":20000,"note":"sate lontong"},{"id":133,"date":"2026-12-02","type":"out","cat":"pribadi","amt":16000,"note":"mixue"},{"id":134,"date":"2026-12-03","type":"out","cat":"belanja","amt":70000,"note":"tahu bakso, tempe, telur"},{"id":135,"date":"2026-12-03","type":"out","cat":"pribadi","amt":10000,"note":"siomay"},{"id":136,"date":"2026-12-03","type":"out","cat":"belanja","amt":36000,"note":"detergen 2 pcs"},{"id":137,"date":"2026-12-03","type":"out","cat":"internet","amt":16500,"note":"drama box"},{"id":138,"date":"2026-12-04","type":"out","cat":"pribadi","amt":5000,"note":"es kopi"},{"id":139,"date":"2026-12-04","type":"out","cat":"transport","amt":40000,"note":"gojek"},{"id":140,"date":"2026-12-04","type":"out","cat":"pribadi","amt":178986,"note":"case tablet"},{"id":141,"date":"2026-12-04","type":"out","cat":"transport","amt":80000,"note":"gojek"},{"id":142,"date":"2026-12-04","type":"out","cat":"pribadi","amt":10000,"note":"kopi"},{"id":143,"date":"2026-12-04","type":"out","cat":"transport","amt":13500,"note":"ongkir kurir"},{"id":144,"date":"2026-12-04","type":"out","cat":"belanja","amt":100000,"note":"bumbu pecel"},{"id":145,"date":"2026-12-04","type":"out","cat":"sakuanak","amt":22000,"note":"jajan"},{"id":146,"date":"2026-12-04","type":"out","cat":"belanja","amt":32000,"note":"belanja sayur"},{"id":147,"date":"2026-12-04","type":"out","cat":"arisan","amt":280000,"note":"arisan"},{"id":148,"date":"2026-12-05","type":"out","cat":"belanja","amt":40000,"note":"bumbu"},{"id":149,"date":"2026-12-06","type":"out","cat":"belanja","amt":36000,"note":"sayur"},{"id":150,"date":"2026-12-06","type":"out","cat":"belanja","amt":160000,"note":"ikan"},{"id":151,"date":"2026-12-06","type":"out","cat":"belanja","amt":35000,"note":"peyek"},{"id":152,"date":"2026-12-05","type":"out","cat":"pribadi","amt":75000,"note":"kopi"},{"id":153,"date":"2026-12-07","type":"out","cat":"pribadi","amt":45000,"note":"maksi"},{"id":154,"date":"2026-12-07","type":"out","cat":"pribadi","amt":5000,"note":"kopi"},{"id":155,"date":"2026-12-07","type":"in","cat":"nafkah","amt":500000,"note":"uang belanja"},{"id":156,"date":"2026-12-06","type":"out","cat":"sakuanak","amt":42000,"note":"donat"},{"id":157,"date":"2026-12-06","type":"out","cat":"internet","amt":143500,"note":"loklok 3 bulan"},{"id":158,"date":"2026-12-06","type":"out","cat":"belanja","amt":25000,"note":"indomie"},{"id":159,"date":"2026-12-08","type":"out","cat":"internet","amt":150000,"note":"paket data"},{"id":160,"date":"2026-12-09","type":"out","cat":"pribadi","amt":58000,"note":"maksi"},{"id":161,"date":"2026-12-09","type":"out","cat":"belanja","amt":71000,"note":"penpek"},{"id":162,"date":"2026-12-09","type":"out","cat":"pribadi","amt":106500,"note":"pempek"},{"id":163,"date":"2026-12-09","type":"out","cat":"belanja","amt":100000,"note":"dpckepiting"},{"id":164,"date":"2026-12-10","type":"in","cat":"tunjangan","amt":1930000,"note":"tpp des"},{"id":165,"date":"2026-12-10","type":"out","cat":"iuran","amt":50000,"note":""},{"id":166,"date":"2026-12-10","type":"out","cat":"iuran","amt":50000,"note":""},{"id":167,"date":"2026-12-10","type":"out","cat":"pribadi","amt":176000,"note":"maksi"},{"id":168,"date":"2026-12-11","type":"out","cat":"pribadi","amt":243700,"note":"jilbab ibu"},{"id":169,"date":"2026-12-12","type":"out","cat":"pribadi","amt":18000,"note":"soto"},{"id":170,"date":"2026-12-12","type":"out","cat":"belanja","amt":19000,"note":"ayam"},{"id":171,"date":"2026-12-12","type":"out","cat":"belanja","amt":31000,"note":"sayur"},{"id":172,"date":"2026-12-11","type":"out","cat":"pendidikan","amt":35000,"note":"jilid ngaji"},{"id":173,"date":"2026-12-13","type":"out","cat":"belanja","amt":103000,"note":"telur, tissu, mie"},{"id":174,"date":"2026-12-13","type":"out","cat":"pribadi","amt":15000,"note":"kebab"},{"id":175,"date":"2026-12-14","type":"out","cat":"pribadi","amt":26000,"note":"sarapan"},{"id":176,"date":"2026-12-15","type":"out","cat":"pribadi","amt":25000,"note":"rawon"},{"id":177,"date":"2026-12-15","type":"out","cat":"dadakan","amt":75000,"note":"kemah istiya"},{"id":178,"date":"2026-12-12","type":"out","cat":"sakuanak","amt":80000,"note":"jajan"},{"id":179,"date":"2026-12-15","type":"out","cat":"internet","amt":60000,"note":"tiket xxi"},{"id":180,"date":"2026-12-15","type":"out","cat":"pribadi","amt":83000,"note":"snack"},{"id":181,"date":"2026-12-15","type":"out","cat":"belanja","amt":31000,"note":"belanja"},{"id":182,"date":"2026-12-16","type":"out","cat":"internet","amt":150000,"note":"netflix"},{"id":183,"date":"2026-12-14","type":"out","cat":"pendidikan","amt":84000,"note":"buku mewarnai"}],"budgets":{"belanja":1800000,"pribadi":1000000,"transport":480000,"arisan":300000,"dadakan":300000,"internet":300000,"pendidikan":2000000,"takterduga":200000,"kecantikan":166667,"iuran":150000,"sakuanak":200000},"assets":[{"id":108,"name":"Tunai","kind":"aset","val":63100},{"id":109,"name":"Rekening gaji","kind":"aset","val":1532922},{"id":110,"name":"Rekening nafkah + dana darurat","kind":"aset","val":271000},{"id":111,"name":"Rekening BRI (TPG)","kind":"aset","val":6009600},{"id":112,"name":"Rekening BSI (pribadi)","kind":"aset","val":831562},{"id":113,"name":"Rekening BTN (Raya)","kind":"aset","val":4247251},{"id":114,"name":"Rekening BSI (Nayya)","kind":"aset","val":6081835},{"id":115,"name":"Investasi Bibit","kind":"aset","val":1128303},{"id":116,"name":"Tabungan Haji","kind":"aset","val":490000},{"id":117,"name":"ShopeePay","kind":"aset","val":2303},{"id":200,"name":"Emas digital 7,9445 g (harga 24/10/2026)","kind":"aset","val":18510685}],"em":{"target":20000000,"start":0}});
+let S;try{S=JSON.parse(localStorage.getItem(KEY));if(!S){S=seed();try{const o=JSON.parse(localStorage.getItem('bkr_v1'));if(o&&o.tx&&o.tx.length)o.tx.forEach(t=>S.tx.push(t))}catch(e){}}}catch(e){S=seed()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp=n=>(n<0?'-':'')+'Rp\u00a0'+Math.abs(Math.round(n)).toLocaleString('id-ID');
+const num=v=>+String(v).replace(/\D/g,'')||0;
+const pad=n=>String(n).padStart(2,'0');
+const todayS=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+let M=todayS().slice(0,7),T='home',pend=null,D={};
+const mLabel=m=>new Date(+m.slice(0,4),+m.slice(5)-1,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+const mShift=(m,k)=>{const d=new Date(+m.slice(0,4),+m.slice(5)-1+k,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+const sumBy=(list,ty)=>list.filter(t=>t.type===ty).reduce((a,t)=>a+t.amt,0);
+const inM=m=>S.tx.filter(t=>t.date.slice(0,7)===m);
+const emDone=()=>S.em.start+S.tx.filter(t=>t.type==='save'&&t.cat==='darurat').reduce((a,t)=>a+t.amt,0);
+
+function home(){
+ const tx=inM(M),inc=sumBy(tx,'in'),out=sumBy(tx,'out'),sv=sumBy(tx,'save'),left=inc-out-sv;
+ const bud=Object.values(S.budgets).reduce((a,b)=>a+b,0);
+ const em=emDone(),emP=Math.min(100,em/(S.em.target||1)*100);
+ const rows=CATS.out.map(c=>({c,sp:sumBy(tx.filter(t=>t.cat===c[0]),'out'),b:S.budgets[c[0]]||0})).filter(r=>r.sp>0||r.b>0).sort((a,b)=>b.sp-a.sp);
+ const dim=new Date(+M.slice(0,4),+M.slice(5),0).getDate(),nw=Math.ceil(dim/7);
+ let wk='';for(let w=0;w<nw;w++){const x=tx.filter(t=>Math.min(4,Math.floor((+t.date.slice(8)-1)/7))===w);const a=sumBy(x,'in'),b=sumBy(x,'out'),c=sumBy(x,'save');
+  wk+=`<tr><td>Minggu ${w+1}</td><td>${a?rp(a):'-'}</td><td>${b?rp(b):'-'}</td><td>${c?rp(c):'-'}</td><td>${rp(a-b-c)}</td></tr>`}
+ const ms=[];for(let k=5;k>=0;k--){const m=mShift(M,-k),x=inM(m);ms.push({m,a:sumBy(x,'in'),b:sumBy(x,'out')})}
+ const mx=Math.max(1,...ms.map(x=>Math.max(x.a,x.b)));
+ const chart=ms.map((x,i)=>{const X=i*52+8,h1=x.a/mx*80,h2=x.b/mx*80,mn=new Date(+x.m.slice(0,4),+x.m.slice(5)-1,1).toLocaleDateString('id-ID',{month:'short'});
+  return `<rect x="${X}" y="${90-h1}" width="18" height="${h1}" rx="3" fill="var(--ok)"/><rect x="${X+20}" y="${90-h2}" width="18" height="${h2}" rx="3" fill="var(--bad)"/><text x="${X+19}" y="106" text-anchor="middle" font-size="11" fill="var(--mute)">${mn}</text>`}).join('');
+ return `<header class="masthead"><h1>Lumbung Rumah</h1><p>Catatan keuangan keluarga yang rapi, hangat, dan tenang.</p><svg class="art" viewBox="0 0 340 150" role="img" aria-label="Ilustrasi rumah mungil dengan setumpuk koin dan tanaman">
+<defs>
+<radialGradient id="glow"><stop offset="0" stop-color="#FFF3D6" stop-opacity=".95"/><stop offset="1" stop-color="#FFF3D6" stop-opacity="0"/></radialGradient>
+<linearGradient id="wf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBEBD0"/><stop offset="1" stop-color="#E9CFA6"/></linearGradient>
+<linearGradient id="ws" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9B887"/><stop offset="1" stop-color="#B58A58"/></linearGradient>
+<linearGradient id="rf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CF6A45"/><stop offset="1" stop-color="#9B3F25"/></linearGradient>
+<linearGradient id="rs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B04F2F"/><stop offset="1" stop-color="#6F2B17"/></linearGradient>
+<linearGradient id="dr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#94623F"/><stop offset="1" stop-color="#5E3A22"/></linearGradient>
+<linearGradient id="gd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E5B64E"/><stop offset=".45" stop-color="#FFE9A3"/><stop offset="1" stop-color="#B9822A"/></linearGradient>
+<linearGradient id="gt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C4"/><stop offset="1" stop-color="#E0AE55"/></linearGradient>
+<linearGradient id="pt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E39A68"/><stop offset="1" stop-color="#8F4B2A"/></linearGradient>
+<radialGradient id="lf" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#A8B86A"/><stop offset="1" stop-color="#4F5E24"/></radialGradient>
+<filter id="bl" x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<circle cx="170" cy="82" r="92" fill="url(#glow)"/>
+<ellipse cx="170" cy="136" rx="140" ry="9" fill="#6B4630" opacity=".4" filter="url(#bl)"/>
+<rect x="176" y="34" width="12" height="28" fill="#A86D45"/><rect x="174" y="31" width="16" height="5" rx="1" fill="#7A4B2C"/>
+<rect x="95" y="78" width="95" height="54" fill="url(#wf)"/>
+<polygon points="190,78 222,66 222,120 190,132" fill="url(#ws)"/>
+<polygon points="142,40 176,28 232,64 197,80" fill="url(#rs)"/>
+<polygon points="88,80 142,40 197,80" fill="url(#rf)"/>
+<polyline points="88,80 142,40 197,80" fill="none" stroke="#F0A07C" stroke-width="2" opacity=".7"/>
+<path d="M130 132V108a11 11 0 0 1 22 0V132Z" fill="url(#dr)"/><circle cx="147" cy="119" r="1.8" fill="#F3CB6B"/>
+<rect x="104" y="94" width="18" height="18" rx="3" fill="#FFD98A" stroke="#8A5A3A" stroke-width="2"/><path d="M113 94v18M104 103h18" stroke="#8A5A3A" stroke-width="1.3"/>
+<rect x="160" y="94" width="18" height="18" rx="3" fill="#FFD98A" stroke="#8A5A3A" stroke-width="2"/><path d="M169 94v18M160 103h18" stroke="#8A5A3A" stroke-width="1.3"/>
+<polygon points="198,95 213,89.500 213,104.500 198,110" fill="#FFD98A" stroke="#7A4B2C" stroke-width="1.5"/>
+<rect x="124" y="132" width="34" height="5" rx="2" fill="#CBA77A"/>
+<ellipse cx="61" cy="88" rx="7" ry="18" fill="url(#lf)"/><ellipse cx="50" cy="94" rx="6" ry="15" fill="url(#lf)" transform="rotate(-35 50 94)"/><ellipse cx="72" cy="94" rx="6" ry="15" fill="url(#lf)" transform="rotate(35 72 94)"/>
+<polygon points="46,134 76,134 72,108 50,108" fill="url(#pt)"/><rect x="47" y="104" width="28" height="6" rx="3" fill="#E9A878"/>
+<ellipse cx="275" cy="132" rx="22" ry="6.5" fill="#B9822A"/><rect x="253" y="124" width="44" height="8" fill="url(#gd)"/><ellipse cx="275" cy="124" rx="22" ry="6.5" fill="url(#gt)" stroke="#C8902A" stroke-width=".8"/><ellipse cx="275" cy="122" rx="22" ry="6.5" fill="#B9822A"/><rect x="253" y="114" width="44" height="8" fill="url(#gd)"/><ellipse cx="275" cy="114" rx="22" ry="6.5" fill="url(#gt)" stroke="#C8902A" stroke-width=".8"/><ellipse cx="275" cy="112" rx="22" ry="6.5" fill="#B9822A"/><rect x="253" y="104" width="44" height="8" fill="url(#gd)"/><ellipse cx="275" cy="104" rx="22" ry="6.5" fill="url(#gt)" stroke="#C8902A" stroke-width=".8"/><ellipse cx="275" cy="102" rx="22" ry="6.5" fill="#B9822A"/><rect x="253" y="94" width="44" height="8" fill="url(#gd)"/><ellipse cx="275" cy="94" rx="22" ry="6.5" fill="url(#gt)" stroke="#C8902A" stroke-width=".8"/><ellipse cx="275" cy="92" rx="22" ry="6.5" fill="#B9822A"/><rect x="253" y="84" width="44" height="8" fill="url(#gd)"/><ellipse cx="275" cy="84" rx="22" ry="6.5" fill="url(#gt)" stroke="#C8902A" stroke-width=".8"/><ellipse cx="268" cy="86" rx="9" ry="2" fill="#fff" opacity=".45"/>
+</svg></header>
+ <div class="mon"><button class="ib" onclick="M=mShift(M,-1);render()" aria-label="Bulan sebelumnya">‹</button><b>${mLabel(M)}</b><button class="ib" onclick="M=mShift(M,1);render()" aria-label="Bulan berikutnya">›</button></div>
+ <div class="grid card" style="padding:10px">
+ <div class="t hero"><small>Sisa kas bulan ini</small><b>${rp(left)}</b><small>pemasukan − pengeluaran − tabungan</small></div>
+ <div class="t"><small>Pemasukan</small><b class="in">${rp(inc)}</b></div>
+ <div class="t"><small>Pengeluaran</small><b class="out">${rp(out)}</b></div>
+ <div class="t"><small>Ditabung</small><b class="sv">${rp(sv)}</b></div>
+ <div class="t"><small>Anggaran terpakai</small><b>${bud?Math.round(out/bud*100)+'%':'-'}</b></div></div>
+ <div class="card"><div class="row" style="border:0;padding:0"><div class="m"><b>Dana darurat</b><small>${rp(em)} dari ${rp(S.em.target)}</small></div><div class="amt">${emP.toFixed(0)}%</div></div><div class="bar"><i class="g" style="width:${emP}%"></i></div></div>
+ <h2>Pengeluaran per kategori</h2><div class="card">${rows.length?rows.map(r=>{const p=r.b?Math.min(100,r.sp/r.b*100):0,ov=r.b&&r.sp>r.b;
+  return `<div class="row"><div class="ic">${r.c[1]}</div><div class="m"><b>${r.c[2]}</b><small>${r.b?(ov?'Lebih '+rp(r.sp-r.b)+' dari anggaran':'Sisa '+rp(r.b-r.sp)+' dari '+rp(r.b)):'Tanpa anggaran'}</small>${r.b?`<div class="bar"><i class="${ov?'o':''}" style="width:${p}%"></i></div>`:''}</div><div class="amt">${rp(r.sp)}</div></div>`}).join(''):'<div class="empty">Belum ada pengeluaran bulan ini.<br>Tekan <b>＋ Catat</b> untuk mulai.</div>'}</div>
+ <h2>Per minggu</h2><div class="card sc"><table><tr><th></th><th>Masuk</th><th>Keluar</th><th>Tabung</th><th>Sisa</th></tr>${wk}</table></div>
+ <h2>Enam bulan terakhir</h2><div class="card"><svg viewBox="0 0 320 112" width="100%" role="img" aria-label="Grafik pemasukan dan pengeluaran enam bulan">${chart}</svg><div class="lbl"><span class="in">■</span> Pemasukan &nbsp; <span class="out">■</span> Pengeluaran</div></div>`;
+}
+
+function hist(){
+ const tx=inM(M).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+ return `<h1>Riwayat</h1><div class="mon"><button class="ib" onclick="M=mShift(M,-1);render()" aria-label="Bulan sebelumnya">‹</button><b>${mLabel(M)}</b><button class="ib" onclick="M=mShift(M,1);render()" aria-label="Bulan berikutnya">›</button></div>
+ <div class="card">${tx.length?tx.map(t=>{const c=ALL[t.cat]||{i:'❔',n:t.cat},cl=t.type==='in'?'in':t.type==='out'?'out':'sv',sg=t.type==='in'?'+':t.type==='out'?'−':'';
+ return `<div class="row"><div class="ic">${c.i}</div><div class="m"><b>${c.n}</b><small>${t.date.slice(8)}/${t.date.slice(5,7)}${t.note?' · '+esc(t.note):''}</small></div><div class="amt ${cl}">${sg}${rp(t.amt)}</div><button class="sec" onclick="del(${t.id})">${pend===t.id?'Yakin?':'Hapus'}</button></div>`}).join(''):'<div class="empty">Belum ada catatan di bulan ini.</div>'}</div>`;
+}
+function del(id){if(pend===id){S.tx=S.tx.filter(t=>t.id!==id);pend=null;save()}else pend=id;render()}
+
+function budg(){
+ const tot=Object.values(S.budgets).reduce((a,b)=>a+b,0);
+ return `<h1>Anggaran bulanan</h1><p class="lbl">Isi batas belanja tiap pos. Angka 0 berarti tanpa anggaran.</p>
+ <div class="card">${CATS.out.map(c=>`<div class="row"><div class="ic">${c[1]}</div><div class="m"><label for="b_${c[0]}"><b>${c[2]}</b></label></div><input id="b_${c[0]}" inputmode="numeric" style="width:130px;margin:0;text-align:right" value="${(S.budgets[c[0]]||0).toLocaleString('id-ID')}" onchange="setB('${c[0]}',this.value)"></div>`).join('')}
+ <div class="row"><div class="m"><b>Total anggaran</b></div><div class="amt">${rp(tot)}</div></div></div>
+ <h2>Dana darurat</h2><div class="card"><label class="lbl" for="emt">Target</label><input id="emt" inputmode="numeric" value="${S.em.target.toLocaleString('id-ID')}" onchange="S.em.target=num(this.value);save();render()">
+ <label class="lbl" for="ems">Saldo awal sebelum dicatat di aplikasi</label><input id="ems" inputmode="numeric" value="${S.em.start.toLocaleString('id-ID')}" onchange="S.em.start=num(this.value);save();render()">
+ <div class="lbl">Setiap catatan <b>Tabung → Dana darurat</b> otomatis menambah saldo.</div></div>`;
+}
+function setB(id,v){S.budgets[id]=num(v);save();render()}
+
+function aset(){
+ const a=S.assets.filter(x=>x.kind==='aset').reduce((s,x)=>s+x.val,0),u=S.assets.filter(x=>x.kind==='utang').reduce((s,x)=>s+x.val,0);
+ return `<h1>Aset & kewajiban</h1>
+ <div class="card"><div class="t hero"><small>Kekayaan bersih</small><b>${rp(a-u)}</b><small>aset ${rp(a)} − utang ${rp(u)}</small></div>
+ ${S.assets.length?S.assets.map(x=>`<div class="row"><div class="m"><b>${esc(x.name)}</b><small>${x.kind==='aset'?'Aset':'Utang'}</small></div><div class="amt ${x.kind==='aset'?'in':'out'}">${rp(x.val)}</div><button class="sec" onclick="delA(${x.id})">${pend===x.id?'Yakin?':'Hapus'}</button></div>`).join(''):'<div class="empty">Tambahkan rekening, emas, atau utang agar kekayaan bersih terhitung.</div>'}</div>
+ <div class="card"><label class="lbl" for="an">Nama (mis. Rekening BRI, Emas 5 gram)</label><input id="an" maxlength="40">
+ <label class="lbl" for="ak">Jenis</label><select id="ak"><option value="aset">Aset</option><option value="utang">Utang / kewajiban</option></select>
+ <label class="lbl" for="av">Nilai sekarang</label><input id="av" inputmode="numeric" oninput="fmtIn(this)"><button class="pri" onclick="addA()">Tambah</button></div>
+ <h2>Cadangan data</h2><div class="card"><p class="lbl">Data tersimpan di browser ini saja. Salin teks di bawah ke catatan atau chat Anda sebagai cadangan.</p>
+ <textarea rows="3" readonly onfocus="this.select()" aria-label="Teks cadangan">${esc(JSON.stringify(S))}</textarea>
+ <label class="lbl" for="rs">Pulihkan: tempel teks cadangan</label><textarea id="rs" rows="3"></textarea><button class="pri" onclick="restore()">Pulihkan data</button><div id="rm" class="lbl" role="status"></div></div>`;
+}
+function addA(){const n=$('#an').value.trim(),v=num($('#av').value);if(!n||!v){return}S.assets.push({id:Date.now(),name:n,kind:$('#ak').value,val:v});save();render()}
+function delA(id){if(pend===id){S.assets=S.assets.filter(x=>x.id!==id);pend=null;save()}else pend=id;render()}
+function restore(){try{const o=JSON.parse($('#rs').value);if(!Array.isArray(o.tx)||!o.budgets||!o.em)throw 0;S={assets:[],...o};save();render()}catch(e){$('#rm').textContent='Teks cadangan tidak valid. Salin ulang seluruh teksnya.'}}
+function fmtIn(el){const n=num(el.value);el.value=n?n.toLocaleString('id-ID'):''}
+
+function openSheet(){D={type:'out',cat:null,amt:0,date:todayS(),note:''};drawSheet();$('#sheet').classList.add('on')}
+function closeSheet(){$('#sheet').classList.remove('on')}
+function drawSheet(){
+ const ty=[['out','Keluar'],['in','Masuk'],['save','Tabung']];
+ $('#sp').innerHTML=`<div class="top"><h2 style="margin:0">Catat transaksi</h2><button class="sec" onclick="closeSheet()">Tutup</button></div>
+ <div class="seg">${ty.map(t=>`<button class="${D.type===t[0]?'on':''}" onclick="D.type='${t[0]}';D.cat=null;drawSheet()">${t[1]}</button>`).join('')}</div>
+ <label class="lbl" for="da">Jumlah (Rp)</label><input id="da" class="big" inputmode="numeric" placeholder="0" value="${D.amt?D.amt.toLocaleString('id-ID'):''}" oninput="fmtIn(this);D.amt=num(this.value)">
+ <div class="chips">${CATS[D.type].map(c=>`<button class="${D.cat===c[0]?'on':''}" onclick="D.cat='${c[0]}';drawSheet()"><span>${c[1]}</span>${c[2]}</button>`).join('')}</div>
+ <label class="lbl" for="dd">Tanggal</label><input id="dd" type="date" value="${D.date}" onchange="D.date=this.value">
+ <label class="lbl" for="dn">Catatan (boleh kosong)</label><input id="dn" maxlength="60" value="${esc(D.note)}" oninput="D.note=this.value">
+ <div id="de" class="lbl out" role="alert"></div><button class="pri" onclick="saveTx()">Simpan</button>`;
+}
+function saveTx(){
+ const e=$('#de');if(!D.amt){e.textContent='Isi jumlahnya dulu.';return}
+ if(!D.cat){e.textContent='Pilih kategorinya dulu.';return}
+ if(!D.date){e.textContent='Pilih tanggalnya dulu.';return}
+ S.tx.push({id:Date.now(),date:D.date,type:D.type,cat:D.cat,amt:D.amt,note:D.note.trim()});save();M=D.date.slice(0,7);closeSheet();render()}
+
+function render(){
+ $('#app').innerHTML={home,hist,budg,aset}[T]();
+ const n=[['home','🏡','Beranda'],['hist','📒','Riwayat'],['budg','🧮','Anggaran'],['aset','🪙','Aset']];
+ $('#nav').innerHTML=n.map(x=>`<button ${T===x[0]?'aria-current="page"':''} onclick="T='${x[0]}';pend=null;render();scrollTo(0,0)">${x[2]}</button>`).join('');
+}
+render();
+</script>
+</body>
+</html>
